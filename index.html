@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="家計簿">
+<meta name="theme-color" content="#F4F5F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111513" media="(prefers-color-scheme: dark)">
+<title>家計簿</title>
+<!--
+  家計簿アプリ（Apps Script）を包むだけのページ。
+  Apps Script を直接開くと Google の帯（「このアプリケーションは Google Apps Script のユーザーによって…」）が上に出る。
+  別のページの枠（iframe）の中で開くと帯は出ない（2026-12-20 WebKit・Chromium で実測）。
+  鍵はリンクの「#k=」で受ける。# の後ろはサーバーへ送られないので、このページの置き場に鍵は残らない。
+  家計の中身はこのページに一切入れない。
+-->
+<style>
+  :root { --bg: #F4F5F2; --ink: #5B635F; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #111513; --ink: #B4BCB8; } }
+  html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+  body {
+    box-sizing: border-box;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    color: var(--ink);
+  }
+  #app { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+  #msg { padding: 32px 24px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<iframe id="app" title="家計簿" referrerpolicy="no-referrer" allow="clipboard-write" hidden></iframe>
+<p id="msg" hidden>このリンクは使えません。届いたリンクをそのまま開いてください。</p>
+<script>
+(function () {
+  'use strict';
+  var EXEC = 'https://script.google.com/macros/s/AKfycbyCtoLvdMDTnCAGTpxHFeNq5cfC8aUfwnLTPbbbZibRb9wOylwFggVQZqIJNvyZ7T31/exec';
+  function keyFromHash(hash) {
+    var m = /(?:^#|&)k=([A-Za-z0-9_-]{16,200})(?:&|$)/.exec(hash || '');
+    return m ? m[1] : '';
+  }
+  var f = document.getElementById('app');
+  var msg = document.getElementById('msg');
+  var shown = '';
+  function show() {
+    var k = keyFromHash(location.hash);
+    if (!k || EXEC.indexOf('/s/AKfycb') === -1) {   // 置き換え前（公開の道具を通していない）なら開かない
+      if (shown) return;            // 開いた後に # が変わっても、動いている画面は消さない
+      f.hidden = true; msg.hidden = false;
+      return;
+    }
+    if (k === shown) return;
+    shown = k;
+    msg.hidden = true;
+    f.src = EXEC + '?k=' + encodeURIComponent(k);
+    f.hidden = false;
+  }
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>
